@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "active_preset_id": null,
+  "presets": [],
+  "global": {
+    "engine": "paddle",
+    "lang": "ch",
+    "use_gpu": true,
+    "device": "auto",
+    "frames_to_skip": 0,
+    "conf_threshold": 75,
+    "sim_threshold": 65,
+    "time_start": "00:00:00",
+    "time_end": ""
+  },
+  "validation": {
+    "enabled": true,
+    "backend": "qirojudge",
+    "url": "http://127.0.0.1:8000",
+    "selective": false
+  },
+  "signs": {"enabled": false},
+  "output": {
+    "save_in_video_dir": true,
+    "output_dir": "",
+    "write_ass": true,
+    "write_srt": true,
+    "autosave_session": true
+  },
+  "lens": {
+    "enabled": false,
+    "venv_python": "venv-lens\\Scripts\\python.exe"
+  },
+  "cleanup": {"enabled": false},
+  "gemini": {"enabled": false, "api_key": ""},
+  "grouping": {"enabled": true},
+  "playback": {"hwaccel": "auto"},
+  "overlay": {"visible": false},
+  "ui": {"language": "en", "window": null, "splitter": null}
+}

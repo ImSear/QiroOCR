@@ -1,0 +1,9 @@
+numpy>=1.26.4,<3
+paddleocr==3.5.0
+opencv-contrib-python==4.10.0.84
+Pillow>=10
+PySide6-Essentials>=6.7
+av>=14
+thefuzz>=0.22
+PyYAML>=6
+pytest>=8

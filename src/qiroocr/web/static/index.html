@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QiroOCR Web Studio</title>
+<style>
+  :root {
+    --bg: #0c1016;
+    --panel: #141a23;
+    --panel2: #1a222e;
+    --border: #263142;
+    --text: #e6edf3;
+    --muted: #8b9bb0;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  .header-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  main {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 16px 20px 40px;
+    display: grid;
+    grid-template-columns: minmax(380px, 1.08fr) minmax(400px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: rgba(56, 189, 248, 0.03);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.drag { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+  .dropzone input[type=file] { display: none; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #0ea5e9; }
+  .btn-green { background: #15803d; border-color: #22c55e; color: #fff; }
+  .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .progress-wrap { margin-top: 12px; }
+  .progress-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: #0b0f14;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #22c55e); width: 0%; transition: width 0.2s; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  label.field input, label.field select, input.compact, select.compact {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #0c1016;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+  }
+  label.chk { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; user-select: none; }
+  label.chk input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .tab {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--panel2); border-color: var(--border); color: var(--text); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: #05070a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .canvas-box canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
+  .zone-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .zone-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .job-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .b-ready { background: rgba(56,189,248,.16); color: #7dd3fc; }
+  .b-queued { background: rgba(167,139,250,.18); color: #ddd6fe; }
+  .b-running { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .b-completed { background: rgba(34,197,94,.2); color: #86efac; }
+  .b-failed { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .b-cancelled { background: rgba(139,155,176,.2); color: #cbd5e1; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: #1e293b;
+    border: 1px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 9px;
+    z-index: 60;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    display: none;
+  }
+  dialog.modal {
+    width: min(960px, 94vw);
+    max-height: 86vh;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  dialog.modal::backdrop { background: rgba(0,0,0,0.7); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); position: sticky; top: 0; background: var(--panel); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>QiroOCR Web Studio</h1>
+    <span class="pill">CPU Server</span>
+  </div>
+  <div class="header-metrics">
+    <span class="pill">CPU: <b id="hCpu">-</b></span>
+    <span class="pill">Free RAM: <b id="hRam">-</b></span>
+    <span class="pill">Free Disk: <b id="hDisk">-</b></span>
+    <span class="pill">Video TTL: <b id="hTtl">-</b></span>
+    <button class="btn btn-sm" id="btnPurgeNow" title="Delete videos whose retention time has expired">Purge expired</button>
+    <a class="pill" href="/__qiro_logout" style="text-decoration:none;color:var(--muted)" title="Sign out">Sign out</a>
+  </div>
+</header>
+
+<main>
+  <!-- Left Column: Upload + Zone Viewer + Queue/Results -->
+  <div>
+    <section class="card">
+      <h2>
+        <span>1. Upload video and set OCR zone</span>
+        <span class="muted" id="activeVideoBadge">No video selected</span>
+      </h2>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="video/*,.mkv,.mp4,.mov,.avi,.webm,.ts" />
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px">Drag a video here or click to select</div>
+        <div class="muted">Chunked upload · Video is automatically removed after the configured TTL</div>
+      </div>
+      <div class="progress-wrap" id="uploadBox" style="display:none">
+        <div class="row" style="justify-content:space-between;margin-bottom:5px">
+          <span id="uploadLabel" class="muted">Uploading…</span>
+          <button class="btn btn-danger btn-sm" id="btnAbortUpload">Cancel upload</button>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="uploadBar"></div></div>
+      </div>
+
+      <div id="frameEditor" style="margin-top:14px;display:none">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="row">
+            <label class="muted">Frame:</label>
+            <input type="range" id="frameSlider" min="0" max="100" step="0.5" value="30" style="width:190px" />
+            <input type="text" id="frameTimeTxt" class="compact mono" style="width:92px" value="00:00:30" />
+            <button class="btn btn-sm" id="btnJumpFrame">Go to frame</button>
+          </div>
+          <label class="chk"><input type="checkbox" id="chkAutoScale" checked /> Auto-scale preset on resolution change</label>
+        </div>
+        <div class="canvas-box">
+          <canvas id="zoneCanvas"></canvas>
+        </div>
+        <div class="muted" style="margin-top:6px">
+          Drag over the frame to draw or update the active zone (<span id="videoDimLabel">-</span>).
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong>Subtitle zones</strong>
+          <div class="row">
+            <select id="presetSelect" class="compact" style="width:220px"></select>
+            <button class="btn btn-sm" id="btnApplyPreset">Apply preset</button>
+            <button class="btn btn-sm" id="btnAddZone">+ Zone</button>
+            <button class="btn btn-sm" id="btnSavePreset">Save preset</button>
+            <button class="btn btn-danger btn-sm" id="btnDeletePreset">Delete preset</button>
+          </div>
+        </div>
+        <div id="zonesList"></div>
+      </div>
+
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <div class="row">
+          <button class="btn btn-green" id="btnRunOcr" disabled>▶ Run OCR now</button>
+          <span class="muted" id="runHint">Upload or select an active video to start</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>3. Jobs and downloads (.ass / .srt)</span>
+        <button class="btn btn-sm" id="btnRefreshJobs">Refresh</button>
+      </h2>
+      <div id="jobsList"><div class="muted">No jobs on the server yet.</div></div>
+    </section>
+  </div>
+
+  <!-- Right Column: Full Configuration -->
+  <div>
+    <section class="card">
+      <h2>
+        <span>2. Full settings (QiroOCR)</span>
+        <button class="btn btn-primary btn-sm" id="btnSaveConfig">Save as default settings</button>
+      </h2>
+      <div class="tabs" id="cfgTabs">
+        <button class="tab active" data-tab="motor">Engine &amp; Time</button>
+        <button class="tab" data-tab="val">Validation</button>
+        <button class="tab" data-tab="signs">Signs</button>
+        <button class="tab" data-tab="clean">Cleanup &amp; ASS Style</button>
+        <button class="tab" data-tab="ret">Retention &amp; Gemini</button>
+      </div>
+
+      <!-- TAB 1: ENGINE -->
+      <div class="tab-pane active" data-pane="motor">
+        <div class="grid2">
+          <label class="field">Extraction engine
+            <select id="g_engine">
+              <option value="fast">Fast engine (Recommended for CPU)</option>
+              <option value="paddle">Complete engine (ONNX + Validation)</option>
+            </select>
+          </label>
+          <label class="field">Main subtitle language
+            <select id="g_lang">
+              <option value="ch">Simplified Chinese (ch)</option>
+              <option value="chinese_cht">Traditional Chinese (chinese_cht)</option>
+              <option value="es">Spanish (es)</option>
+              <option value="en">English (en)</option>
+              <option value="japan">Japanese (japan)</option>
+              <option value="korean">Korean (korean)</option>
+              <option value="ru">Russian (ru)</option>
+              <option value="fr">French (fr)</option>
+              <option value="german">German (german)</option>
+            </select>
+          </label>
+          <label class="field">Global start (HH:MM:SS)
+            <input type="text" id="g_time_start" placeholder="00:00:00" />
+          </label>
+          <label class="field">Global end (empty = full video)
+            <input type="text" id="g_time_end" placeholder="e.g. 00:22:30" />
+          </label>
+          <label class="field">OCR backend
+            <select id="g_ocr_backend">
+              <option value="onnx">ONNX CPU (recommended)</option>
+              <option value="auto">Automatic</option>
+              <option value="paddle">Classic Paddle</option>
+            </select>
+          </label>
+          <label class="field">OCR models
+            <select id="g_ocr_models">
+              <option value="auto">Auto (optimal on CPU)</option>
+              <option value="mobile">Mobile (faster)</option>
+              <option value="server">Server (highest accuracy)</option>
+            </select>
+          </label>
+          <label class="field">Lens in Fast engine
+            <select id="g_fast_lens_mode">
+              <option value="offline">Offline (100% local, no network)</option>
+              <option value="selective">Selective (uncertain lines via Lens)</option>
+              <option value="all">All (every line via Lens)</option>
+            </select>
+          </label>
+          <label class="field">Normalize script
+            <select id="g_normalize_script">
+              <option value="none">No normalization</option>
+              <option value="simplified">Convert to Simplified Chinese</option>
+            </select>
+          </label>
+          <label class="field">Minimum OCR confidence (%)
+            <input type="number" id="g_conf_threshold" min="0" max="100" />
+          </label>
+          <label class="field">Merge similarity threshold (%)
+            <input type="number" id="g_sim_threshold" min="0" max="100" />
+          </label>
+          <label class="field">Merge similarity (0.1–1.0)
+            <input type="number" id="g_merge_similarity" min="0.1" max="1" step="0.05" />
+          </label>
+          <label class="field">Complete engine batch size
+            <input type="number" id="g_batch_size" min="1" max="64" />
+          </label>
+          <label class="field">Skip N frames (`frames_to_skip`)
+            <input type="number" id="g_frames_to_skip" min="0" max="10" />
+          </label>
+          <label class="field">Device
+            <select id="g_device">
+              <option value="cpu">CPU (no GPU)</option>
+              <option value="auto">Auto</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="chk"><input type="checkbox" id="g_fast_split_changes" /> Split continuous changes (`fast_split_changes`)</label>
+          <label class="chk"><input type="checkbox" id="g_speed_reuse_ocr" /> Reuse readings (`speed_reuse_ocr`)</label>
+          <label class="chk"><input type="checkbox" id="g_speed_prefetch8" /> Prefetch 8 frames (`speed_prefetch8`)</label>
+          <label class="chk"><input type="checkbox" id="g_speed_reuse_kernels" /> Reuse morphological kernels</label>
+        </div>
+      </div>
+
+      <!-- TAB 2: VALIDATION -->
+      <div class="tab-pane" data-pane="val">
+        <div class="grid2">
+          <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="v_enabled" /> Enable visual validation</label>
+          <label class="field">Validation backend
+            <select id="v_backend">
+              <option value="qirojudge">QiroJudge Vision ONNX (local, &lt;1 ms)</option>
+              <option value="gemini">Gemini Decision (external API)</option>
+            </select>
+          </label>
+          <label class="field">Selective mode
+            <select id="v_selective_mode">
+              <option value="flash">Flash (blinks / short lines only — recommended)</option>
+              <option value="balanced">Balanced (stricter)</option>
+            </select>
+          </label>
+          <label class="field">Selective confidence
+            <input type="number" id="v_selective_conf" min="0" max="1" step="0.01" />
+          </label>
+          <label class="field">Selective flash confidence
+            <input type="number" id="v_selective_flash_conf" min="0" max="1" step="0.01" />
+          </label>
+          <label class="field">Max flash frames (`flash_max_frames`)
+            <input type="number" id="v_flash_max_frames" min="1" max="15" />
+          </label>
+          <label class="field">Expected languages (`expected_languages`)
+            <input type="text" id="v_expected_languages" placeholder="zh_en / ch / es" />
+          </label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="chk"><input type="checkbox" id="v_selective" /> Use selective validation</label>
+          <label class="chk"><input type="checkbox" id="v_reject_flash" /> Reject flashes</label>
+          <label class="chk"><input type="checkbox" id="v_reject_empty" /> Reject empty frames</label>
+          <label class="chk"><input type="checkbox" id="v_reject_scene_noise" /> Reject scene noise</label>
+          <label class="chk"><input type="checkbox" id="v_language_check" /> Check expected language</label>
+          <label class="chk"><input type="checkbox" id="v_quarantine_noise" /> Quarantine visual noise</label>
+        </div>
+      </div>
+
+      <!-- TAB 3: SIGNS -->
+      <div class="tab-pane" data-pane="signs">
+        <div class="grid2">
+          <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="s_enabled" /> Enable local sign detection (`QiroSign Vision`)</label>
+          <label class="field">Sign schedule mode
+            <select id="s_time_mode">
+              <option value="global">Global (match extraction range)</option>
+              <option value="custom">Custom (separate range, e.g. skip credits)</option>
+            </select>
+          </label>
+          <label class="field">Sampling interval (sec)
+            <input type="number" id="s_scan_interval_s" min="0.1" max="5" step="0.05" />
+          </label>
+          <label class="field">Signs start (if Custom)
+            <input type="text" id="s_time_start" placeholder="00:00:00" />
+          </label>
+          <label class="field">Signs end (if Custom)
+            <input type="text" id="s_time_end" placeholder="e.g. 00:21:30" />
+          </label>
+          <label class="field">Minimum sign confidence
+            <input type="number" id="s_min_confidence" min="0.1" max="1" step="0.05" />
+          </label>
+          <label class="field">Minimum sign duration (sec)
+            <input type="number" id="s_min_duration_s" min="0.08" max="5" step="0.02" />
+          </label>
+          <label class="field">Max track gap (frames)
+            <input type="number" id="s_track_gap_frames" min="0" max="15" />
+          </label>
+          <label class="field">Detector max side (`det_limit_side`)
+            <input type="number" id="s_det_limit_side" min="320" max="1920" step="32" />
+          </label>
+          <label class="field">ASS sign format
+            <select id="o_sign_format">
+              <option value="simple">Simple (\an + \pos when overlapping)</option>
+              <option value="exact">Exact (measured position &amp; size)</option>
+            </select>
+          </label>
+          <label class="field">Description font size (`\fs`)
+            <input type="number" id="o_sign_desc_fs" min="12" max="120" />
+          </label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="chk"><input type="checkbox" id="s_fast_scan" /> Fast CPU scan (`fast_scan`)</label>
+          <label class="chk"><input type="checkbox" id="s_use_neural_gate" /> `QiroSign` neural gate</label>
+          <label class="chk"><input type="checkbox" id="s_chinese_only" /> Chinese signs only (`chinese_only`)</label>
+          <label class="chk"><input type="checkbox" id="s_filter_watermarks" /> Filter watermarks (`filter_watermarks`)</label>
+          <label class="chk"><input type="checkbox" id="s_native_roi_reocr" /> Native ROI re-OCR (`native_roi_reocr`)</label>
+        </div>
+      </div>
+
+      <!-- TAB 4: CLEANUP & ASS STYLE -->
+      <div class="tab-pane" data-pane="clean">
+        <div class="grid2">
+          <label class="chk"><input type="checkbox" id="gr_enabled" /> Burst grouping (`grouping.enabled`)</label>
+          <label class="chk"><input type="checkbox" id="gr_drop_credits" /> Discard vertical/fast credits</label>
+          <label class="chk"><input type="checkbox" id="gr_drop_residue" /> Discard fade residue</label>
+          <label class="chk"><input type="checkbox" id="gr_protect_repeated" /> Protect genuine repeated lines</label>
+          <label class="chk"><input type="checkbox" id="gr_zone_style_filter" /> Filter off-style per zone</label>
+          <label class="chk"><input type="checkbox" id="gr_stable_dialogues" /> Join stable continuous lines</label>
+          <label class="chk"><input type="checkbox" id="cl_enabled" /> Foreign language cleanup (`cleanup`)</label>
+          <label class="field">Suspicious foreign ratio
+            <input type="number" id="cl_foreign_ratio" min="0.05" max="1" step="0.05" />
+          </label>
+          <label class="chk"><input type="checkbox" id="o_write_ass" /> Write `.ass` file</label>
+          <label class="chk"><input type="checkbox" id="o_write_srt" /> Write `.srt` file</label>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0" />
+        <strong style="font-size:13px">Active zone ASS style (<span id="activeZoneStyleLabel">-</span>)</strong>
+        <div class="grid3" style="margin-top:8px">
+          <label class="field">ASS font
+            <input type="text" id="zs_font" placeholder="CTMercurius-Medium" />
+          </label>
+          <label class="field">Size
+            <input type="number" id="zs_size" min="8" max="200" />
+          </label>
+          <label class="field">Alignment (1-9)
+            <input type="number" id="zs_alignment" min="1" max="9" />
+          </label>
+          <label class="field">Vertical margin (`MarginV`)
+            <input type="number" id="zs_margin_v" min="0" max="600" />
+          </label>
+          <label class="field">Outline (`Outline`)
+            <input type="number" id="zs_outline" min="0" max="15" step="0.5" />
+          </label>
+          <label class="field">Shadow (`Shadow`)
+            <input type="number" id="zs_shadow" min="0" max="15" step="0.5" />
+          </label>
+          <label class="field">Text color
+            <input type="color" id="zs_primary" value="#ffffff" />
+          </label>
+          <label class="field">Outline color
+            <input type="color" id="zs_outline_color" value="#000000" />
+          </label>
+          <label class="field">Zone language override (optional)
+            <input type="text" id="zs_lang" placeholder="empty = inherit global" />
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 5: RETENTION & GEMINI -->
+      <div class="tab-pane" data-pane="ret">
+        <div class="grid2">
+          <label class="field">Auto-delete video after (hours)
+            <input type="number" id="r_video_ttl_hours" min="0.1" max="72" step="0.5" />
+          </label>
+          <label class="field">Keep `.ass` &amp; `.srt` files (days)
+            <input type="number" id="r_result_ttl_days" min="1" max="365" step="1" />
+          </label>
+          <label class="field">Minimum free disk reserve (GB)
+            <input type="number" id="r_min_free_disk_gb" min="0.5" max="50" step="0.5" />
+          </label>
+          <label class="chk" style="margin-top:20px">
+            <input type="checkbox" id="r_delete_on_cancel" /> Delete video on cancel
+          </label>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0" />
+        <strong style="font-size:13px">Optional Gemini review (external API)</strong>
+        <div class="grid2" style="margin-top:8px">
+          <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="gem_enabled" /> Enable final Gemini review</label>
+          <label class="field">Gemini model
+            <input type="text" id="gem_model" placeholder="gemini-3.8-flash" />
+          </label>
+          <label class="field">Mode
+            <select id="gem_mode">
+              <option value="safe">Safe (preserve confirmed lines)</option>
+              <option value="apply_all">Apply All</option>
+            </select>
+          </label>
+          <label class="field" style="grid-column:1/-1">Gemini API Key (optional; stored on server, never displayed in plaintext)
+            <div class="row">
+              <input type="password" id="gem_api_key" placeholder="Paste a new key or leave blank to keep the saved one" style="flex:1" />
+              <button class="btn btn-danger btn-sm" id="btnClearGemKey" type="button">Clear key</button>
+            </div>
+            <span class="muted" id="gemKeyStatus">No key saved</span>
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog class="modal" id="previewModal">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <strong id="previewTitle">ASS Preview</strong>
+    <div class="row">
+      <select id="previewKindFilter" class="compact" style="width:140px">
+        <option value="all">All</option>
+        <option value="dialogue">Dialogues only</option>
+        <option value="sign">Signs only</option>
+      </select>
+      <button class="btn btn-sm" onclick="document.getElementById('previewModal').close()">Close</button>
+    </div>
+  </div>
+  <div style="overflow:auto;max-height:68vh">
+    <table>
+      <thead><tr><th>#</th><th>Start</th><th>End</th><th>Style</th><th>Text</th></tr></thead>
+      <tbody id="previewBody"></tbody>
+    </table>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const STATE = {
+  config: null,
+  presets: [],
+  zones: [],
+  activeZoneIdx: 0,
+  selectedJob: null,
+  frameImg: null,
+  videoW: 1920,
+  videoH: 1080,
+  uploadAbort: null,
+  clearGeminiKey: false,
+  previewLines: [],
+};
+
+function toast(msg, isErr = false) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.borderColor = isErr ? "var(--red)" : "var(--accent)";
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 3600);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, { credentials: "same-origin", ...opts });
+  const ctype = res.headers.get("content-type") || "";
+  if (!res.ok) {
+    let err = `HTTP ${res.status}`;
+    if (ctype.includes("application/json")) {
+      const data = await res.json().catch(() => ({}));
+      if (data.error) err = data.error;
+    }
+    throw new Error(err);
+  }
+  return ctype.includes("application/json") ? res.json() : res;
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return [h, m, ss].map((v) => String(v).padStart(2, "0")).join(":");
+}
+function parseSec(txt) {
+  const p = String(txt || "0").trim().split(":").map(Number);
+  if (p.some(isNaN)) return 0;
+  if (p.length === 3) return p[0]*3600 + p[1]*60 + p[2];
+  if (p.length === 2) return p[0]*60 + p[1];
+  return p[0] || 0;
+}
+function fmtRem(sec) {
+  if (!sec || sec <= 0) return "expired";
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m ${sec % 60}s`;
+}
+
+// Tabs
+document.querySelectorAll("#cfgTabs .tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#cfgTabs .tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelector(`.tab-pane[data-pane="${btn.dataset.tab}"]`).classList.add("active");
+  });
+});
+
+function populateConfigUI(cfg) {
+  STATE.config = cfg;
+  STATE.presets = cfg.presets || [];
+  const g = cfg.global || {}, v = cfg.validation || {}, s = cfg.signs || {},
+        gr = cfg.grouping || {}, cl = cfg.cleanup || {}, o = cfg.output || {},
+        r = cfg.retention || {}, gem = cfg.gemini || {};
+
+  $("g_engine").value = g.engine || "fast";
+  $("g_lang").value = g.lang || "ch";
+  $("g_time_start").value = g.time_start || "00:00:00";
+  $("g_time_end").value = g.time_end || "";
+  $("g_ocr_backend").value = g.ocr_backend || "onnx";
+  $("g_ocr_models").value = g.ocr_models || "auto";
+  $("g_fast_lens_mode").value = g.fast_lens_mode || "offline";
+  $("g_normalize_script").value = g.normalize_script || "none";
+  $("g_conf_threshold").value = g.conf_threshold ?? 75;
+  $("g_sim_threshold").value = g.sim_threshold ?? 65;
+  $("g_merge_similarity").value = g.merge_similarity ?? 0.8;
+  $("g_batch_size").value = g.batch_size ?? 16;
+  $("g_frames_to_skip").value = g.frames_to_skip ?? 0;
+  $("g_device").value = g.device || "cpu";
+  $("g_fast_split_changes").checked = !!g.fast_split_changes;
+  $("g_speed_reuse_ocr").checked = !!g.speed_reuse_ocr;
+  $("g_speed_prefetch8").checked = !!g.speed_prefetch8;
+  $("g_speed_reuse_kernels").checked = !!g.speed_reuse_kernels;
+
+  $("v_enabled").checked = !!v.enabled;
+  $("v_backend").value = v.backend || "qirojudge";
+  $("v_selective").checked = !!v.selective;
+  $("v_selective_mode").value = v.selective_mode || "flash";
+  $("v_selective_conf").value = v.selective_conf ?? 0.97;
+  $("v_selective_flash_conf").value = v.selective_flash_conf ?? 0.90;
+  $("v_flash_max_frames").value = v.flash_max_frames ?? 2;
+  $("v_expected_languages").value = v.expected_languages || "zh_en";
+  $("v_reject_flash").checked = !!v.reject_flash;
+  $("v_reject_empty").checked = !!v.reject_empty;
+  $("v_reject_scene_noise").checked = !!v.reject_scene_noise;
+  $("v_language_check").checked = !!v.language_check;
+  $("v_quarantine_noise").checked = !!v.quarantine_noise;
+
+  $("s_enabled").checked = !!s.enabled;
+  $("s_time_mode").value = s.time_mode || "global";
+  $("s_scan_interval_s").value = s.scan_interval_s ?? 0.45;
+  $("s_time_start").value = s.time_start || "";
+  $("s_time_end").value = s.time_end || "";
+  $("s_min_confidence").value = s.min_confidence ?? 0.75;
+  $("s_min_duration_s").value = s.min_duration_s ?? 0.28;
+  $("s_track_gap_frames").value = s.track_gap_frames ?? 2;
+  $("s_det_limit_side").value = s.det_limit_side ?? 800;
+  $("s_fast_scan").checked = !!s.fast_scan;
+  $("s_use_neural_gate").checked = !!s.use_neural_gate;
+  $("s_chinese_only").checked = !!s.chinese_only;
+  $("s_filter_watermarks").checked = !!s.filter_watermarks;
+  $("s_native_roi_reocr").checked = !!s.native_roi_reocr;
+
+  $("gr_enabled").checked = !!gr.enabled;
+  $("gr_drop_credits").checked = !!gr.drop_credits;
+  $("gr_drop_residue").checked = !!gr.drop_residue;
+  $("gr_protect_repeated").checked = !!gr.protect_repeated_dialogues;
+  $("gr_zone_style_filter").checked = !!gr.zone_style_filter;
+  $("gr_stable_dialogues").checked = !!gr.stable_dialogues;
+  $("cl_enabled").checked = !!cl.enabled;
+  $("cl_foreign_ratio").value = cl.foreign_ratio ?? 0.34;
+  $("o_write_ass").checked = o.write_ass !== false;
+  $("o_write_srt").checked = o.write_srt !== false;
+  $("o_sign_format").value = o.sign_format || "simple";
+  $("o_sign_desc_fs").value = o.sign_desc_fs ?? 40;
+
+  $("r_video_ttl_hours").value = r.video_ttl_hours ?? 3;
+  $("r_result_ttl_days").value = r.result_ttl_days ?? 14;
+  $("r_min_free_disk_gb").value = r.min_free_disk_gb ?? 1.5;
+  $("r_delete_on_cancel").checked = !!r.delete_video_on_cancel;
+  $("hTtl").textContent = `${r.video_ttl_hours ?? 3}h`;
+
+  $("gem_enabled").checked = !!gem.enabled;
+  $("gem_model").value = gem.model || "gemini-3.8-flash";
+  $("gem_mode").value = gem.mode || "safe";
+  $("gem_api_key").value = "";
+  STATE.clearGeminiKey = false;
+  $("gemKeyStatus").textContent = gem.has_api_key ? `Key saved (${gem.api_key_masked})` : "No key saved";
+
+  renderPresetSelect(cfg.active_preset_id);
+  if (!STATE.zones.length) applySelectedPreset(false);
+}
+
+function readConfigFromUI() {
+  saveActiveZoneStyleFields();
+  const gemKey = $("gem_api_key").value.trim();
+  const payload = {
+    active_preset_id: $("presetSelect").value || undefined,
+    global: {
+      engine: $("g_engine").value,
+      lang: $("g_lang").value,
+      time_start: $("g_time_start").value.trim() || "00:00:00",
+      time_end: $("g_time_end").value.trim(),
+      ocr_backend: $("g_ocr_backend").value,
+      ocr_models: $("g_ocr_models").value,
+      fast_lens_mode: $("g_fast_lens_mode").value,
+      normalize_script: $("g_normalize_script").value,
+      conf_threshold: Number($("g_conf_threshold").value),
+      sim_threshold: Number($("g_sim_threshold").value),
+      merge_similarity: Number($("g_merge_similarity").value),
+      batch_size: Number($("g_batch_size").value),
+      frames_to_skip: Number($("g_frames_to_skip").value),
+      device: $("g_device").value,
+      use_gpu: $("g_device").value !== "cpu",
+      fast_split_changes: $("g_fast_split_changes").checked,
+      speed_reuse_ocr: $("g_speed_reuse_ocr").checked,
+      speed_prefetch8: $("g_speed_prefetch8").checked,
+      speed_reuse_kernels: $("g_speed_reuse_kernels").checked,
+    },
+    validation: {
+      enabled: $("v_enabled").checked,
+      backend: $("v_backend").value,
+      selective: $("v_selective").checked,
+      selective_mode: $("v_selective_mode").value,
+      selective_conf: Number($("v_selective_conf").value),
+      selective_flash_conf: Number($("v_selective_flash_conf").value),
+      flash_max_frames: Number($("v_flash_max_frames").value),
+      expected_languages: $("v_expected_languages").value.trim() || "zh_en",
+      reject_flash: $("v_reject_flash").checked,
+      reject_empty: $("v_reject_empty").checked,
+      reject_scene_noise: $("v_reject_scene_noise").checked,
+      language_check: $("v_language_check").checked,
+      quarantine_noise: $("v_quarantine_noise").checked,
+    },
+    signs: {
+      enabled: $("s_enabled").checked,
+      time_mode: $("s_time_mode").value,
+      scan_interval_s: Number($("s_scan_interval_s").value),
+      time_start: $("s_time_start").value.trim(),
+      time_end: $("s_time_end").value.trim(),
+      min_confidence: Number($("s_min_confidence").value),
+      min_duration_s: Number($("s_min_duration_s").value),
+      track_gap_frames: Number($("s_track_gap_frames").value),
+      det_limit_side: Number($("s_det_limit_side").value),
+      fast_scan: $("s_fast_scan").checked,
+      use_neural_gate: $("s_use_neural_gate").checked,
+      chinese_only: $("s_chinese_only").checked,
+      filter_watermarks: $("s_filter_watermarks").checked,
+      native_roi_reocr: $("s_native_roi_reocr").checked,
+    },
+    grouping: {
+      enabled: $("gr_enabled").checked,
+      drop_credits: $("gr_drop_credits").checked,
+      drop_residue: $("gr_drop_residue").checked,
+      protect_repeated_dialogues: $("gr_protect_repeated").checked,
+      zone_style_filter: $("gr_zone_style_filter").checked,
+      stable_dialogues: $("gr_stable_dialogues").checked,
+    },
+    cleanup: {
+      enabled: $("cl_enabled").checked,
+      foreign_ratio: Number($("cl_foreign_ratio").value),
+    },
+    output: {
+      write_ass: $("o_write_ass").checked,
+      write_srt: $("o_write_srt").checked,
+      sign_format: $("o_sign_format").value,
+      sign_desc_fs: Number($("o_sign_desc_fs").value),
+    },
+    retention: {
+      video_ttl_hours: Number($("r_video_ttl_hours").value),
+      result_ttl_days: Number($("r_result_ttl_days").value),
+      min_free_disk_gb: Number($("r_min_free_disk_gb").value),
+      delete_video_on_cancel: $("r_delete_on_cancel").checked,
+    },
+    gemini: {
+      enabled: $("gem_enabled").checked,
+      model: $("gem_model").value.trim() || "gemini-3.8-flash",
+      mode: $("gem_mode").value,
+      clear_api_key: STATE.clearGeminiKey,
+    },
+  };
+  if (gemKey) payload.gemini.api_key = gemKey;
+  return payload;
+}
+
+function renderPresetSelect(activeId) {
+  const sel = $("presetSelect");
+  sel.innerHTML = "";
+  for (const p of STATE.presets) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = `${p.name} (${p.video_width}×${p.video_height})`;
+    if (p.id === activeId) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function applySelectedPreset(scaleToCurrent = true) {
+  const pid = $("presetSelect").value;
+  const p = STATE.presets.find((x) => x.id === pid) || STATE.presets[0];
+  if (!p) return;
+  const pw = p.video_width || STATE.videoW, ph = p.video_height || STATE.videoH;
+  const sx = (scaleToCurrent && $("chkAutoScale").checked && pw && STATE.videoW) ? STATE.videoW / pw : 1;
+  const sy = (scaleToCurrent && $("chkAutoScale").checked && ph && STATE.videoH) ? STATE.videoH / ph : 1;
+  STATE.zones = JSON.parse(JSON.stringify(p.zones || [])).map((z) => {
+    z.rect = {
+      x: Math.round((z.rect?.x || 0) * sx),
+      y: Math.round((z.rect?.y || 0) * sy),
+      w: Math.max(16, Math.round((z.rect?.w || 400) * sx)),
+      h: Math.max(16, Math.round((z.rect?.h || 80) * sy)),
+    };
+    return z;
+  });
+  STATE.activeZoneIdx = 0;
+  renderZonesList();
+  loadActiveZoneStyleFields();
+  drawCanvas();
+}
+
+function saveActiveZoneStyleFields() {
+  const z = STATE.zones[STATE.activeZoneIdx];
+  if (!z) return;
+  z.style = z.style || {};
+  z.style.font = $("zs_font").value.trim() || "Arial";
+  z.style.size = Number($("zs_size").value) || 54;
+  z.style.alignment = Number($("zs_alignment").value) || 2;
+  z.style.margin_v = Number($("zs_margin_v").value) || 40;
+  z.style.outline = Number($("zs_outline").value) || 2;
+  z.style.shadow = Number($("zs_shadow").value) || 1;
+  z.style.primary = $("zs_primary").value || "#FFFFFF";
+  z.style.outline_color = $("zs_outline_color").value || "#000000";
+  const lg = $("zs_lang").value.trim();
+  z.lang = lg || null;
+}
+
+function loadActiveZoneStyleFields() {
+  const z = STATE.zones[STATE.activeZoneIdx];
+  $("activeZoneStyleLabel").textContent = z ? z.name : "none";
+  if (!z) return;
+  const st = z.style || {};
+  $("zs_font").value = st.font || "CTMercurius-Medium";
+  $("zs_size").value = st.size ?? 54;
+  $("zs_alignment").value = st.alignment ?? 2;
+  $("zs_margin_v").value = st.margin_v ?? 80;
+  $("zs_outline").value = st.outline ?? 3;
+  $("zs_shadow").value = st.shadow ?? 1;
+  $("zs_primary").value = (st.primary && st.primary.startsWith("#")) ? st.primary : "#FFFFFF";
+  $("zs_outline_color").value = (st.outline_color && st.outline_color.startsWith("#")) ? st.outline_color : "#000000";
+  $("zs_lang").value = z.lang || "";
+}
+
+function renderZonesList() {
+  const box = $("zonesList");
+  box.innerHTML = "";
+  STATE.zones.forEach((z, idx) => {
+    const r = z.rect || { x: 0, y: 0, w: 100, h: 50 };
+    const div = document.createElement("div");
+    div.className = "zone-item";
+    div.style.borderColor = idx === STATE.activeZoneIdx ? "var(--accent)" : "var(--border)";
+    div.innerHTML = `
+      <input type="checkbox" ${z.enabled !== false ? "checked" : ""} title="Enable zone" />
+      <div style="cursor:pointer">
+        <div class="row">
+          <span class="zone-dot" style="background:${z.color || '#38ef7d'}"></span>
+          <input type="text" class="compact zname" value="${escapeHtml(z.name || 'Zone')}" style="width:130px;padding:3px 7px" />
+          <span class="muted">X:<input type="number" class="compact zx" value="${r.x}" style="width:68px;padding:3px 6px"></span>
+          <span class="muted">Y:<input type="number" class="compact zy" value="${r.y}" style="width:68px;padding:3px 6px"></span>
+          <span class="muted">W:<input type="number" class="compact zw" value="${r.w}" style="width:68px;padding:3px 6px"></span>
+          <span class="muted">H:<input type="number" class="compact zh" value="${r.h}" style="width:68px;padding:3px 6px"></span>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm zdel" ${STATE.zones.length <= 1 ? "disabled" : ""}>✕</button>
+    `;
+    div.querySelector("input[type=checkbox]").onchange = (e) => { z.enabled = e.target.checked; drawCanvas(); };
+    div.querySelector(".zname").oninput = (e) => { z.name = e.target.value; z.style = z.style || {}; z.style.name = z.name.replace(/,/g,""); loadActiveZoneStyleFields(); drawCanvas(); };
+    ["zx","zy","zw","zh"].forEach((cls, i) => {
+      const k = ["x","y","w","h"][i];
+      div.querySelector(`.${cls}`).onchange = (e) => { z.rect[k] = Math.max(0, Number(e.target.value) || 0); drawCanvas(); };
+    });
+    div.querySelector(".zdel").onclick = (ev) => {
+      ev.stopPropagation();
+      STATE.zones.splice(idx, 1);
+      STATE.activeZoneIdx = Math.max(0, Math.min(STATE.activeZoneIdx, STATE.zones.length - 1));
+      renderZonesList(); loadActiveZoneStyleFields(); drawCanvas();
+    };
+    div.onclick = () => {
+      if (STATE.activeZoneIdx !== idx) {
+        saveActiveZoneStyleFields();
+        STATE.activeZoneIdx = idx;
+        renderZonesList(); loadActiveZoneStyleFields(); drawCanvas();
+      }
+    };
+    box.appendChild(div);
+  });
+}
+
+function drawCanvas(dragRect = null) {
+  const cv = $("zoneCanvas"), ctx = cv.getContext("2d");
+  const img = STATE.frameImg;
+  const vw = STATE.videoW || 1920, vh = STATE.videoH || 1080;
+  if (img) {
+    cv.width = img.naturalWidth;
+    cv.height = img.naturalHeight;
+    ctx.drawImage(img, 0, 0);
+  } else {
+    cv.width = 960;
+    cv.height = Math.round(960 * vh / vw);
+    ctx.fillStyle = "#080b10";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  const sx = cv.width / vw, sy = cv.height / vh;
+  STATE.zones.forEach((z, idx) => {
+    const r = z.rect || { x: 0, y: 0, w: 0, h: 0 };
+    const col = z.color || "#38ef7d";
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = idx === STATE.activeZoneIdx ? 3 : 1.5;
+    if (z.enabled === false) ctx.setLineDash([6, 5]);
+    ctx.strokeRect(r.x * sx, r.y * sy, r.w * sx, r.h * sy);
+    ctx.fillStyle = idx === STATE.activeZoneIdx ? "rgba(56, 189, 248, 0.14)" : "rgba(255, 255, 255, 0.04)";
+    ctx.fillRect(r.x * sx, r.y * sy, r.w * sx, r.h * sy);
+    ctx.fillStyle = col;
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(z.name || `Zone ${idx+1}`, r.x * sx + 4, Math.max(15, r.y * sy - 5));
+    ctx.restore();
+  });
+  if (dragRect) {
+    ctx.save();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(dragRect.x * sx, dragRect.y * sy, dragRect.w * sx, dragRect.h * sy);
+    ctx.restore();
+  }
+}
+
+// Mouse drag to draw active zone
+(() => {
+  const cv = $("zoneCanvas");
+  let startPt = null;
+  function toVideoPt(ev) {
+    const rect = cv.getBoundingClientRect();
+    const rx = (ev.clientX - rect.left) / rect.width;
+    const ry = (ev.clientY - rect.top) / rect.height;
+    return {
+      x: Math.max(0, Math.min(STATE.videoW, Math.round(rx * STATE.videoW))),
+      y: Math.max(0, Math.min(STATE.videoH, Math.round(ry * STATE.videoH))),
+    };
+  }
+  cv.addEventListener("mousedown", (ev) => { startPt = toVideoPt(ev); });
+  window.addEventListener("mousemove", (ev) => {
+    if (!startPt) return;
+    const p = toVideoPt(ev);
+    drawCanvas({
+      x: Math.min(startPt.x, p.x), y: Math.min(startPt.y, p.y),
+      w: Math.max(8, Math.abs(p.x - startPt.x)), h: Math.max(8, Math.abs(p.y - startPt.y)),
+    });
+  });
+  window.addEventListener("mouseup", (ev) => {
+    if (!startPt) return;
+    const p = toVideoPt(ev);
+    const w = Math.abs(p.x - startPt.x), h = Math.abs(p.y - startPt.y);
+    if (w >= 16 && h >= 12 && STATE.zones[STATE.activeZoneIdx]) {
+      STATE.zones[STATE.activeZoneIdx].rect = {
+        x: Math.min(startPt.x, p.x), y: Math.min(startPt.y, p.y), w, h,
+      };
+      renderZonesList();
+    }
+    startPt = null;
+    drawCanvas();
+  });
+})();
+
+async function selectJobForEditor(job) {
+  STATE.selectedJob = job;
+  $("activeVideoBadge").textContent = `${job.filename} (${job.video?.width}×${job.video?.height})`;
+  $("btnRunOcr").disabled = !!job.video_deleted || job.status === "running" || job.status === "queued";
+  $("runHint").textContent = job.video_deleted ? "Video deleted (results download only)" : "Ready to run OCR on server";
+  if (!job.video_deleted) {
+    STATE.videoW = job.video?.width || 1920;
+    STATE.videoH = job.video?.height || 1080;
+    $("videoDimLabel").textContent = `${STATE.videoW}×${STATE.videoH} · ${fmtTime(job.video?.duration_s || 0)}`;
+    const dur = Math.max(1, Math.floor(job.video?.duration_s || 60));
+    $("frameSlider").max = dur;
+    const initT = Math.min(Math.floor(dur * 0.25), dur - 1);
+    $("frameSlider").value = initT;
+    $("frameTimeTxt").value = fmtTime(initT);
+    $("frameEditor").style.display = "block";
+    if ($("chkAutoScale").checked) applySelectedPreset(true);
+    await loadFrame(job.id, initT);
+  } else {
+    $("frameEditor").style.display = "none";
+  }
+}
+
+async function loadFrame(jobId, tSec) {
+  try {
+    const res = await fetch(`/api/jobs/${jobId}/frame?t=${encodeURIComponent(tSec)}`, { credentials: "same-origin" });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const img = new Image();
+    img.onload = () => { STATE.frameImg = img; drawCanvas(); URL.revokeObjectURL(img.src); };
+    img.src = URL.createObjectURL(blob);
+  } catch (_) {}
+}
+
+$("frameSlider").oninput = () => { $("frameTimeTxt").value = fmtTime(Number($("frameSlider").value)); };
+$("frameSlider").onchange = () => { if (STATE.selectedJob) loadFrame(STATE.selectedJob.id, Number($("frameSlider").value)); };
+$("btnJumpFrame").onclick = () => {
+  const sec = parseSec($("frameTimeTxt").value);
+  $("frameSlider").value = sec;
+  if (STATE.selectedJob) loadFrame(STATE.selectedJob.id, sec);
+};
+
+// Chunked Upload
+async function uploadVideoFile(file) {
+  if (!file) return;
+  const ctrl = new AbortController();
+  STATE.uploadAbort = { ctrl, uploadId: null };
+  $("uploadBox").style.display = "block";
+  $("uploadBar").style.width = "0%";
+  $("uploadLabel").textContent = `Preparing ${file.name}…`;
+
+  try {
+    const init = await api("/api/uploads/init", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: file.name, size: file.size }),
+      signal: ctrl.signal,
+    });
+    STATE.uploadAbort.uploadId = init.upload_id;
+    const CHUNK = 8 * 1024 * 1024;
+    let offset = 0;
+    const t0 = performance.now();
+    while (offset < file.size) {
+      const slice = file.slice(offset, offset + CHUNK);
+      let ok = false;
+      for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+        try {
+          await api(`/api/uploads/${init.upload_id}/chunk?offset=${offset}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: slice,
+            signal: ctrl.signal,
+          });
+          ok = true;
+        } catch (err) {
+          if (ctrl.signal.aborted || attempt === 2) throw err;
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      }
+      offset += slice.size;
+      const pct = Math.min(100, (offset / file.size) * 100);
+      const mbps = (offset / (1024 * 1024)) / Math.max(0.2, (performance.now() - t0) / 1000);
+      $("uploadBar").style.width = `${pct.toFixed(1)}%`;
+      $("uploadLabel").textContent = `Uploading ${file.name}: ${(offset/1048576).toFixed(1)} / ${(file.size/1048576).toFixed(1)} MB (${pct.toFixed(1)}% · ${mbps.toFixed(1)} MB/s)`;
+    }
+    $("uploadLabel").textContent = "Inspecting video streams with PyAV…";
+    const done = await api(`/api/uploads/${init.upload_id}/complete`, { method: "POST", signal: ctrl.signal });
+    toast("Video uploaded and ready. Configure zones or click 'Run OCR now'.");
+    await selectJobForEditor(done.job);
+    await refreshAll();
+  } catch (err) {
+    if (!ctrl.signal.aborted) toast(`Upload error: ${err.message}`, true);
+    if (STATE.uploadAbort?.uploadId) {
+      fetch(`/api/uploads/${STATE.uploadAbort.uploadId}`, { method: "DELETE", credentials: "same-origin" }).catch(() => {});
+    }
+  } finally {
+    $("uploadBox").style.display = "none";
+    STATE.uploadAbort = null;
+  }
+}
+
+$("btnAbortUpload").onclick = () => { STATE.uploadAbort?.ctrl.abort(); toast("Upload canceled"); };
+const dz = $("dropzone");
+dz.onclick = () => $("fileInput").click();
+$("fileInput").onchange = (e) => { if (e.target.files[0]) uploadVideoFile(e.target.files[0]); e.target.value = ""; };
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+dz.ondragleave = () => dz.classList.remove("drag");
+dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files[0]) uploadVideoFile(e.dataTransfer.files[0]); };
+
+$("btnApplyPreset").onclick = () => applySelectedPreset(true);
+$("btnAddZone").onclick = () => {
+  saveActiveZoneStyleFields();
+  const colors = ["#38ef7d", "#f0b429", "#6cb4ee", "#ff7a59", "#b18cf5"];
+  const idx = STATE.zones.length;
+  STATE.zones.push({
+    id: "z_" + Math.random().toString(16).slice(2, 10),
+    name: `Zone ${idx + 1}`,
+    color: colors[idx % colors.length],
+    enabled: true,
+    rect: { x: Math.round(STATE.videoW * 0.15), y: Math.round(STATE.videoH * 0.78), w: Math.round(STATE.videoW * 0.7), h: Math.round(STATE.videoH * 0.15) },
+    use_global_time: true, time_start: "00:00:00", time_end: "", ranges: [],
+    style: { name: `Zone${idx + 1}`, font: "CTMercurius-Medium", size: 52, alignment: 2, margin_v: 60, outline: 3, shadow: 1, primary: "#FFFFFF", outline_color: "#000000" },
+  });
+  STATE.activeZoneIdx = idx;
+  renderZonesList(); loadActiveZoneStyleFields(); drawCanvas();
+};
+
+$("btnSavePreset").onclick = async () => {
+  saveActiveZoneStyleFields();
+  const curId = $("presetSelect").value;
+  const cur = STATE.presets.find((x) => x.id === curId);
+  const name = prompt("Preset name to save:", cur ? cur.name : "My preset");
+  if (!name) return;
+  const matchSame = cur && cur.name === name.trim();
+  const preset = {
+    id: matchSame ? cur.id : "p_" + Math.random().toString(16).slice(2, 10),
+    name: name.trim(),
+    video_width: STATE.videoW,
+    video_height: STATE.videoH,
+    zones: STATE.zones,
+  };
+  try {
+    const res = await api("/api/presets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(preset),
+    });
+    STATE.presets = res.presets;
+    renderPresetSelect(preset.id);
+    toast(`Preset "${preset.name}" saved`);
+  } catch (err) { toast(err.message, true); }
+};
+
+$("btnDeletePreset").onclick = async () => {
+  const pid = $("presetSelect").value;
+  if (!pid || !confirm("Delete the selected preset?")) return;
+  try {
+    const res = await api(`/api/presets/${encodeURIComponent(pid)}`, { method: "DELETE" });
+    STATE.presets = res.presets;
+    renderPresetSelect(STATE.presets[0]?.id);
+    toast("Preset deleted");
+  } catch (err) { toast(err.message, true); }
+};
+
+$("btnClearGemKey").onclick = () => {
+  STATE.clearGeminiKey = true;
+  $("gem_api_key").value = "";
+  $("gemKeyStatus").textContent = "Key will be removed when saving";
+};
+
+$("btnSaveConfig").onclick = async () => {
+  try {
+    const updated = await api("/api/config", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(readConfigFromUI()),
+    });
+    populateConfigUI(updated);
+    toast("Settings saved as server defaults");
+  } catch (err) { toast(`Save failed: ${err.message}`, true); }
+};
+
+$("btnRunOcr").onclick = async () => {
+  if (!STATE.selectedJob) return toast("Upload or select an active video first", true);
+  try {
+    const cfg = readConfigFromUI();
+    const startPayload = {
+      config: cfg,
+      preset: {
+        id: $("presetSelect").value || "web_custom",
+        name: (STATE.presets.find((x) => x.id === $("presetSelect").value)?.name) || "Custom",
+        video_width: STATE.videoW,
+        video_height: STATE.videoH,
+        zones: STATE.zones,
+      },
+      auto_scale: false,
+      video_ttl_hours: cfg.retention.video_ttl_hours,
+    };
+    const res = await api(`/api/jobs/${STATE.selectedJob.id}/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(startPayload),
+    });
+    STATE.selectedJob = res.job;
+    $("btnRunOcr").disabled = true;
+    toast("OCR extraction queued on server");
+    await refreshAll();
+  } catch (err) { toast(`Could not start: ${err.message}`, true); }
+};
+
+$("btnPurgeNow").onclick = async () => {
+  try {
+    const res = await api("/api/maintenance/purge-videos", { method: "POST" });
+    toast(`Cleanup: ${res.deleted_videos} expired videos deleted`);
+    await refreshAll();
+  } catch (err) { toast(err.message, true); }
+};
+$("btnRefreshJobs").onclick = () => refreshAll();
+
+async function openPreview(jobId, filename) {
+  try {
+    const data = await api(`/api/jobs/${jobId}/preview`);
+    STATE.previewLines = data.lines || [];
+    $("previewTitle").textContent = `${filename} — ${STATE.previewLines.length} lines`;
+    renderPreviewRows();
+    $("previewModal").showModal();
+  } catch (err) { toast(err.message, true); }
+}
+function renderPreviewRows() {
+  const f = $("previewKindFilter").value;
+  const rows = STATE.previewLines.filter((r) => f === "all" || r.kind === f);
+  const tb = $("previewBody");
+  tb.innerHTML = rows.slice(0, 800).map((r) => `
+    <tr>
+      <td class="muted">${r.index}</td>
+      <td class="mono">${r.start}</td>
+      <td class="mono">${r.end}</td>
+      <td><span class="badge ${r.kind === 'sign' ? 'b-queued' : 'b-ready'}">${r.style}</span></td>
+      <td>${escapeHtml(r.text).replace(/\n/g, "<br>")}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="5" class="muted">No lines to display.</td></tr>`;
+}
+$("previewKindFilter").onchange = renderPreviewRows;
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+}
+
+function renderJobs(jobs) {
+  const box = $("jobsList");
+  if (!jobs.length) {
+    box.innerHTML = `<div class="muted">No jobs on the server yet.</div>`;
+    return;
+  }
+  box.innerHTML = "";
+  for (const j of jobs) {
+    const st = j.status || "ready";
+    const pr = j.progress || {};
+    const pct = Number(pr.pct || (st === "completed" ? 100 : 0));
+    const vInfo = j.video ? `${j.video.width}×${j.video.height} · ${fmtTime(j.video.duration_s || 0)} · ${((j.video.size_bytes||0)/1048576).toFixed(1)} MB` : "";
+    const ttlTxt = j.video_deleted
+      ? `<span class="muted">🗑 Video deleted (${j.video_deleted_reason || 'auto'})</span>`
+      : `<span style="color:var(--amber)">⏳ Video deleted in ${fmtRem(j.video_remaining_s)}</span>`;
+    const speedTxt = j.elapsed_s ? ` · ${j.elapsed_s}s (${j.realtime_x || 0}x RT)` : "";
+    const card = document.createElement("div");
+    card.className = "job-card";
+    card.innerHTML = `
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <div class="row">
+          <span class="badge b-${st}">${st}</span>
+          <strong>${escapeHtml(j.filename)}</strong>
+        </div>
+        <span class="muted mono">${j.created_at || ""}</span>
+      </div>
+      <div class="muted" style="margin-bottom:6px">${vInfo}${speedTxt} · ${ttlTxt}</div>
+      ${(st === "running" || st === "queued") ? `
+        <div style="margin:6px 0">
+          <div class="muted" style="margin-bottom:3px">[${escapeHtml(pr.phase || st)}] ${escapeHtml(pr.msg || "")} (${pct.toFixed(1)}%)</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>` : ""}
+      ${j.error ? `<div class="mono" style="color:#fca5a5;background:#220e12;padding:6px 8px;border-radius:6px;margin:6px 0;white-space:pre-wrap">${escapeHtml(j.error)}</div>` : ""}
+      ${j.summary ? `<div class="muted" style="margin-bottom:6px">Lines: <b>${j.summary.total_lines}</b>${j.config_snapshot?.engine ? ` · Engine: <b>${j.config_snapshot.engine}</b>` : ""}${j.config_snapshot?.signs ? " · Signs ON" : ""}</div>` : ""}
+      <div class="row">
+        ${j.has_ass ? `<a class="btn btn-primary btn-sm" href="/api/jobs/${j.id}/download/ass">⬇ Download .ass</a>` : ""}
+        ${j.has_srt ? `<a class="btn btn-sm" href="/api/jobs/${j.id}/download/srt">⬇ .srt</a>` : ""}
+        ${j.has_ass ? `<button class="btn btn-sm jprev">👁 Preview subtitles</button>` : ""}
+        ${(!j.video_deleted && st !== "running" && st !== "queued") ? `<button class="btn btn-sm juse">✎ Configure / Re-run</button>` : ""}
+        ${(st === "running" || st === "queued") ? `<button class="btn btn-danger btn-sm jcancel">Cancel</button>` : ""}
+        ${(!j.video_deleted && st !== "running" && st !== "queued") ? `<button class="btn btn-danger btn-sm jdelvid">Delete video now</button>` : ""}
+        ${(st !== "running") ? `<button class="btn btn-sm jdelall" title="Delete record and subtitles">✕</button>` : ""}
+      </div>
+    `;
+    const pbtn = card.querySelector(".jprev");
+    if (pbtn) pbtn.onclick = () => openPreview(j.id, j.filename);
+    const ubtn = card.querySelector(".juse");
+    if (ubtn) ubtn.onclick = () => selectJobForEditor(j);
+    const cbtn = card.querySelector(".jcancel");
+    if (cbtn) cbtn.onclick = async () => { await api(`/api/jobs/${j.id}/cancel`, { method: "POST" }); refreshAll(); };
+    const dvbtn = card.querySelector(".jdelvid");
+    if (dvbtn) dvbtn.onclick = async () => { await api(`/api/jobs/${j.id}/video`, { method: "DELETE" }); toast("Video deleted from server"); refreshAll(); };
+    const dabtn = card.querySelector(".jdelall");
+    if (dabtn) dabtn.onclick = async () => { if (confirm("Delete this entire job and its .ass files?")) { await api(`/api/jobs/${j.id}`, { method: "DELETE" }); refreshAll(); } };
+    box.appendChild(card);
+  }
+}
+
+let _pollTimer = null;
+async function refreshAll() {
+  try {
+    const [h, jRes] = await Promise.all([api("/api/health"), api("/api/jobs")]);
+    $("hCpu").textContent = `${h.system?.cpu_count || "-"} vCPU`;
+    $("hRam").textContent = h.system?.mem_avail_gb ? `${h.system.mem_avail_gb} / ${h.system.mem_total_gb} GB` : "-";
+    $("hDisk").textContent = `${h.disk?.free_gb ?? "-"} GB`;
+    $("hTtl").textContent = `${h.retention?.video_ttl_hours ?? 3}h`;
+    const jobs = jRes.jobs || [];
+    renderJobs(jobs);
+    if (STATE.selectedJob) {
+      const updated = jobs.find((x) => x.id === STATE.selectedJob.id);
+      if (updated) {
+        STATE.selectedJob = updated;
+        $("btnRunOcr").disabled = !!updated.video_deleted || updated.status === "running" || updated.status === "queued";
+      }
+    }
+    const busy = jobs.some((x) => x.status === "running" || x.status === "queued");
+    clearTimeout(_pollTimer);
+    _pollTimer = setTimeout(refreshAll, busy ? 1500 : 12000);
+  } catch (_) {
+    clearTimeout(_pollTimer);
+    _pollTimer = setTimeout(refreshAll, 5000);
+  }
+}
+
+(async () => {
+  try {
+    const cfg = await api("/api/config");
+    populateConfigUI(cfg);
+    await refreshAll();
+  } catch (err) { toast(`UI startup error: ${err.message}`, true); }
+})();
+</script>
+</body>
+</html>

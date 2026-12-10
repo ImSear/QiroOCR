@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+norecursedirs = ["_backups", "scripts", "tools", "venv*", ".venv*", ".runtime", ".tools", ".cache", "instalador"]

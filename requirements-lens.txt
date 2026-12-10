@@ -1,0 +1,8 @@
+# ONLY for the isolated "venv-lens" environment (see setup_lens.bat).
+#
+# chrome-lens-py requires protobuf >= 6, whereas some Windows OCR stacks pin
+# older versions. Keeping Lens in its own venv avoids dependency conflicts, and
+# the app communicates with it through a lightweight worker subprocess.
+#
+# Do NOT install this in the main environment.
+chrome-lens-py>=3.4

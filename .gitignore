@@ -1,0 +1,48 @@
+# Local environments, runtimes and downloaded models
+venv/
+venv-*/
+models/*
+!models/qiro_judge_vision.onnx
+!models/qiro_judge_vision.json
+!models/qiro_sign_vision.onnx
+!models/qiro_sign_vision.json
+.tools/
+.runtime/
+.cache/
+build/
+dist/
+instalador/
+tools/installer/build/
+tools/launcher/build/
+tools/launcher/native/target/
+
+# User data (may contain private information)
+config.json
+config.*.bak.json
+sessions/*
+!sessions/.gitkeep
+reports/
+*.autosave
+*.log
+crash.log
+
+# Python / test artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+pytest-of-*/
+tmp*/
+.test-*/
+
+# Binaries and media
+*.exe
+*.mp4
+*.mkv
+*.ass
+*.srt
+!tests/fixtures/**
+
+# Local working material (never published)
+_no-publicar/
+_backups/

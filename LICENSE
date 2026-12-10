@@ -1,0 +1,67 @@
+QiroOCR Source-Available Non-Commercial License v1.0
+=======================================================
+
+Copyright (c) 2026 QiroOCR (https://github.com/ImSear/QiroOCR)
+All rights reserved.
+
+1. Permitted Non-Commercial Use
+-------------------------------
+Permission is hereby granted, free of charge, to any individual or non-commercial
+entity to download, inspect, install, and run this Software solely for personal,
+educational, academic research, or non-profit community subtitle workflows, in
+its unmodified original form, subject to the conditions below.
+
+2. No Commercial Use
+--------------------
+You may NOT use, reproduce, host, wrap, distribute, or bundle the Software, in
+whole or in part, for any Commercial Purpose. "Commercial Purpose" includes,
+without limitation:
+  (a) selling, licensing, or charging fees for access to the Software;
+  (b) offering hosted, cloud, SaaS, API, or managed processing services built on
+      the Software;
+  (c) using the Software within a business, studio, or paid service whose
+      primary or ancillary purpose is commercial advantage or monetary
+      compensation;
+unless you have obtained prior written permission or a separate commercial
+license from the copyright holder.
+
+3. No Modified Redistribution Without Upstream Contribution
+----------------------------------------------------------
+You may temporarily modify the Software locally solely to test bug fixes,
+bug reports, or feature patches intended for submission as an Upstream
+Contribution (Pull Request) to the official QiroOCR repository:
+
+    https://github.com/ImSear/QiroOCR
+
+You may NOT publish, host, mirror, distribute, or release modified versions,
+patched builds, renamed binaries, or derivative forks of this Software outside
+contributions accepted into the official upstream repository.
+
+4. Contributions
+----------------
+Any Pull Request, patch, or suggestion you submit to the official repository
+is licensed to the copyright holder on an irrevocable, perpetual, worldwide,
+royalty-free basis to include, maintain, and distribute under this License or
+future versions of QiroOCR.
+
+5. Third-Party Components
+-------------------------
+Third-party libraries, runtimes, and model weights distributed alongside or
+installed for QiroOCR remain governed by their respective licenses as listed
+in THIRD-PARTY-NOTICES.txt (including PySide6-Essentials under LGPL v3, ONNX
+Runtime under MIT, PaddleOCR and OpenCV under Apache 2.0, and FFmpeg/PyAV).
+
+6. Termination
+--------------
+Any breach of Sections 2 or 3 automatically terminates your rights under this
+License.
+
+7. Disclaimer of Warranty & Limitation of Liability
+---------------------------------------------------
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

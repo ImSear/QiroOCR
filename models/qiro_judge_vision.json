@@ -1,0 +1,121 @@
+{
+  "name": "QiroJudge Vision",
+  "version": 3,
+  "input_width": 384,
+  "input_height": 96,
+  "embedding_dim": 160,
+  "kind_labels": [
+    "dialogue",
+    "sign",
+    "empty"
+  ],
+  "lang_labels": [
+    "chinese",
+    "english",
+    "spanish",
+    "mixed",
+    "empty"
+  ],
+  "default_presence_threshold": 0.58,
+  "train_samples": 17162,
+  "val_samples": 3077,
+  "test_samples": 1575,
+  "val_metrics": {
+    "roc_auc": 0.9959,
+    "pr_auc": 0.9972,
+    "text_acc_05": 0.9916,
+    "hard_empty_fp_05": 0.0096,
+    "kind_acc": 0.9883,
+    "kind_macro_f1": 0.9621,
+    "per_kind": {
+      "dialogue": {
+        "precision": 0.9938,
+        "recall": 0.9949,
+        "f1": 0.9943,
+        "support": 1766
+      },
+      "sign": {
+        "precision": 0.9328,
+        "recall": 0.8741,
+        "f1": 0.9025,
+        "support": 143
+      },
+      "empty": {
+        "precision": 0.9864,
+        "recall": 0.9923,
+        "f1": 0.9893,
+        "support": 1168
+      }
+    },
+    "lang_acc": 0.989
+  },
+  "test_metrics": {
+    "roc_auc": 0.99561,
+    "pr_auc": 0.99746,
+    "text_acc_05": 0.9777,
+    "hard_empty_fp_05": 0.0269,
+    "kind_acc": 0.9709,
+    "kind_macro_f1": 0.9176,
+    "per_kind": {
+      "dialogue": {
+        "precision": 0.9812,
+        "recall": 0.9958,
+        "f1": 0.9884,
+        "support": 471
+      },
+      "sign": {
+        "precision": 0.8958,
+        "recall": 0.7049,
+        "f1": 0.789,
+        "support": 61
+      },
+      "empty": {
+        "precision": 0.9675,
+        "recall": 0.9835,
+        "f1": 0.9754,
+        "support": 363
+      }
+    },
+    "lang_acc": 0.9788,
+    "calibrated_thr": 0.58,
+    "text_precision": 0.9904,
+    "text_recall": 0.9737,
+    "text_acc": 0.9788,
+    "hard_empty_fp_cal": 0.0269
+  },
+  "es_test_metrics": {
+    "roc_auc": 0.99866,
+    "pr_auc": 0.99956,
+    "text_acc_05": 0.9985,
+    "hard_empty_fp_05": 0.0,
+    "kind_acc": 0.9941,
+    "kind_macro_f1": 0.9873,
+    "per_kind": {
+      "dialogue": {
+        "precision": 0.9931,
+        "recall": 0.9977,
+        "f1": 0.9954,
+        "support": 430
+      },
+      "sign": {
+        "precision": 1.0,
+        "recall": 0.94,
+        "f1": 0.9691,
+        "support": 50
+      },
+      "empty": {
+        "precision": 0.995,
+        "recall": 1.0,
+        "f1": 0.9975,
+        "support": 200
+      }
+    },
+    "lang_acc": 0.9956,
+    "calibrated_thr": 0.58,
+    "text_precision": 1.0,
+    "text_recall": 0.9979,
+    "text_acc": 0.9985,
+    "hard_empty_fp_cal": 0.0
+  },
+  "onnx_bytes": 4470214
+}
